@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Feature Comparison Viewer
+
+A side-by-side viewer for comparing [Neuronpedia](https://neuronpedia.org) SAE features. Displays auto-interp labels, positive/negative logits, and max-activating examples with token-level highlighting.
+
+## Features
+
+- **Side-by-side comparison** of any two SAE features
+- **Auto-interp labels** from multiple explanation models with scores
+- **Logits display** with color-coded positive and negative tokens
+- **Activation examples** with per-token highlighting, full sequences, and special token rendering
+- **URL state** — shareable links via `?left=model/layer/index&right=model/layer/index`
+- **Model support** — GPT-2 Small, Gemma 2 2B / 2B IT, Pythia 70M (extensible via `MODEL_CONFIGS`)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Select a model, source/SAE set, layer, and feature index in each panel. The feature data is fetched live from the Neuronpedia API via a built-in CORS proxy.
 
-## Learn More
+You can also link directly to a comparison:
 
-To learn more about Next.js, take a look at the following resources:
+```
+http://localhost:3000?left=gemma-2-2b/20-gemmascope-res-16k/341&right=gemma-2-2b/13-gemmascope-res-65k/37628
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Next.js 16 (App Router)
+- React 19
+- Tailwind CSS 4
+- TypeScript 5
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/
+│   ├── page.tsx                        # Main comparison page
+│   └── api/feature/[...path]/route.ts  # CORS proxy to Neuronpedia API
+├── components/
+│   ├── comparison/ComparisonLayout.tsx  # Two-panel grid + URL state
+│   ├── feature/
+│   │   ├── FeaturePanel.tsx            # Per-panel orchestrator
+│   │   ├── AutoInterpLabel.tsx         # Explanation display
+│   │   ├── LogitsDisplay.tsx           # Positive/negative logits
+│   │   └── ActivationExamples.tsx      # Token sequences with highlighting
+│   └── selector/
+│       ├── FeatureSelector.tsx         # Selector wrapper
+│       └── ManualSelector.tsx          # Model/source/layer/index dropdowns
+└── lib/
+    ├── types/neuronpedia.ts            # TypeScript interfaces
+    ├── api/neuronpedia.ts              # API client + model catalog
+    ├── hooks/useFeature.ts             # Data fetching hook
+    └── utils/url-parser.ts             # Neuronpedia URL/path parser
+```
