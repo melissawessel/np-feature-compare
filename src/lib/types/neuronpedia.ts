@@ -62,6 +62,13 @@ export interface FeatureResponse {
   explanations: Explanation[];
 }
 
+export interface SourceSetOption {
+  value: string;
+  label: string;
+  /** Available layer numbers. When omitted, all layers 0..layerCount-1 are shown. */
+  layers?: number[];
+}
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -71,5 +78,5 @@ export interface ModelConfig {
   id: string;
   label: string;
   layerCount: number;
-  sourceSets: SelectOption[];
+  sourceSets: SourceSetOption[];
 }

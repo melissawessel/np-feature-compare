@@ -26,7 +26,9 @@ export function ManualSelector({ value, onChange }: ManualSelectorProps) {
 
   const modelConfig = MODEL_CONFIGS.find((m) => m.id === modelId);
   const sourceSets = modelConfig?.sourceSets ?? [];
-  const layerCount = modelConfig?.layerCount ?? 0;
+  const selectedSourceSet = sourceSets.find((s) => s.value === sourceSet);
+  const availableLayers = selectedSourceSet?.layers
+    ?? Array.from({ length: modelConfig?.layerCount ?? 0 }, (_, i) => i);
 
   // Reset source set when model changes (if current source isn't available)
   useEffect(() => {
@@ -39,6 +41,13 @@ export function ManualSelector({ value, onChange }: ManualSelectorProps) {
       setSourceSet("");
     }
   }, [modelId, sourceSets, sourceSet]);
+
+  // Reset layer when source set changes and current layer isn't available
+  useEffect(() => {
+    if (layerNum !== "" && !availableLayers.includes(parseInt(layerNum, 10))) {
+      setLayerNum("");
+    }
+  }, [sourceSet, availableLayers, layerNum]);
 
   // Emit change when all fields are set
   useEffect(() => {
@@ -81,12 +90,12 @@ export function ManualSelector({ value, onChange }: ManualSelectorProps) {
         value={layerNum}
         onChange={(e) => setLayerNum(e.target.value)}
         className="min-w-0 flex-[0.5] rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-blue-500 focus:outline-none"
-        disabled={!modelId}
+        disabled={!sourceSet}
       >
         <option value="">Layer...</option>
-        {Array.from({ length: layerCount }, (_, i) => (
-          <option key={i} value={String(i)}>
-            {i}
+        {availableLayers.map((l) => (
+          <option key={l} value={String(l)}>
+            {l}
           </option>
         ))}
       </select>
